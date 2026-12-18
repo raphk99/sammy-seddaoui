@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio template</title>
+<meta name="claude:search" content="Modèle de portfolio photo minimaliste à remplir : une grande image centrée qui change au clic, un pied de page discret avec nom, contact, horloge en direct et lien vers une grille d'images. Fond blanc, petite typographie sans empattement, esprit site de mannequin ou de photographe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ====== STYLE GLOBAL ====== */
+:root{--bg:#fff;--ink:#111;--muted:#e9e9e9;--gap:6px;--pad:9px;--fs:11px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 var(--fs)/1.35 "Diatype","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a.u{text-decoration:underline;text-underline-offset:2px}
+a:hover{opacity:.55}
+a:focus-visible,button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ====== PAGE D'ACCUEIL : une image, clic = image suivante ====== -->
+<style>
+/* Accueil : image + pied de page tiennent dans un seul écran, sans scroll */
+body:has(#home:not([hidden])){height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden}
+#home{display:flex;justify-content:center;padding:var(--pad) var(--pad) 0;flex:1 1 0;min-height:0}
+/* Chaque photo garde son format d'origine (pas de recadrage), toutes à la même hauteur */
+/* Toute la zone est cliquable : moitié gauche = précédente, moitié droite = suivante (le curseur montre le sens) */
+#home{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M26 16H6m7-7-7 7 7 7' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M26 16H6m7-7-7 7 7 7' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E") 16 16,w-resize}
+#home.next{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M6 16h20m-7-7 7 7-7 7' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M6 16h20m-7-7 7 7-7 7' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E") 16 16,e-resize}
+#stage{all:unset;cursor:inherit;display:flex;justify-content:center;height:100%;max-width:100%}
+#stage img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+#stage .ph{height:100%;aspect-ratio:2/3}
+.ph{background:var(--muted);display:grid;place-items:center;color:#999;width:100%;height:100%}
+#home[hidden],#more[hidden]{display:none}
+</style>
+<main id="home">
+  <button id="stage" aria-label="Image suivante"></button>
+</main>
+
+<!-- ====== PAGE « MORE » : grille d'images ====== -->
+<style>
+/* Lignes de photos de même hauteur ; chaque photo garde son format (--r = largeur/hauteur, mis par le script) */
+#more{--h:340px;display:flex;flex-wrap:wrap;gap:var(--gap);padding:var(--pad)}
+#more figure{--r:1;margin:0;flex:var(--r) 1 calc(var(--r) * var(--h));aspect-ratio:var(--r);overflow:hidden}
+#more img{width:100%;height:100%;object-fit:cover;display:block}
+#more::after{content:"";flex:999999 1 0}  /* la dernière ligne n'est pas étirée */
+@media (max-width:600px){#more{--h:170px}}
+</style>
+<section id="more" hidden></section>
+
+<!-- ====== PIED DE PAGE ====== -->
+<style>
+footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:46px;padding:32px var(--pad) 22px}
+footer .c1{grid-column:1}footer .c2{grid-column:2}footer .c3{grid-column:3}footer .c4{grid-column:4}
+@media (max-width:600px){footer{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}footer .c3{grid-column:1}footer .c4,footer .c2{grid-column:2}}
+</style>
+<footer>
+  <div class="c1"><a class="u" id="name" href="#"></a></div>
+  <div class="c3">Inquiries:<br><a id="mail" href="#"></a><br><a id="insta" href="#" target="_blank" rel="noopener">Instagram</a></div>
+  <div class="c4"><a class="u" href="#more">More</a></div>
+  <div class="c2" id="clock"></div>
+  <div class="c4" id="copy"></div>
+</footer>
+
+<script>
+{
+/* =====================================================================
+   ✏️  À REMPLIR — tout ton contenu est ici, rien d'autre à toucher
+   ---------------------------------------------------------------------
+   Images : mets les fichiers dans un dossier "images/" à côté de ce
+   fichier, puis écris leur chemin, ex. "images/photo1.jpg".
+   Laisse "" pour garder un carré gris en attendant.
+   ===================================================================== */
+const CONFIG = {
+  nom: "Sammy Seddaoui",
+  email: "ton.email@exemple.com",
+  instagram: "https://instagram.com/tonpseudo",
+  ville: "PARIS",                     // affichée à côté de l'horloge
+  fuseau: "Europe/Paris",             // fuseau de l'horloge
+  copyright: "© 2026 All Rights Reserved",
+
+  // Accueil : une photo à la fois, on clique pour passer à la suivante
+  accueil: [
+    "images/accroupie-cheveux-blonds.jpg",
+    "images/body-gris-canape-studio.jpg",
+    "images/caresse-tresses-volantes-nb.jpg",
+    "images/cdgd-baskets-rouges.jpg",
+    "images/cdgd-cheveux-verts.jpg",
+    "images/cdgd-groupe-mains.jpg",
+    "images/fatou-mur-beton.jpg",
+    "images/fatou-silhouette-cambree-nb.jpg",
+    "images/homme-boubou-raye.jpg",
+    "images/mains-costume-detail.jpg",
+    "images/mawen-mur-briques.jpg",
+    "images/musicienne-studio-large.jpg",
+    "images/piscine-dos-nu.jpg",
+    "images/salle-de-bain-tshirt-blanc.jpg",
+    "images/sammy-paco-fond-soleil.jpg",
+    "images/trio-cuir-noir.jpg",
+    "images/portrait-sourire-casquette-nuit.jpg",
+    "images/veste-rouge-detail.jpg"
+  ],
+
+  // Page "More" : lignes de photos, rangées en dégradé de couleurs (N&B → bleu → vert/jaune → orange → rouge)
+  more: [
+    "images/caresse-torse-nu-nb.jpg",
+    "images/bagarre-rue-nuit-nb.jpg",
+    "images/deux-filles-cigarette-nb.jpg",
+    "images/homme-allonge-lit-nb.jpg",
+    "images/escaliers-jardin-nb.jpg",
+    "images/duo-costumes-studio-nb.jpg",
+    "images/caresse-nu-contre-plongee-nb.jpg",
+    "images/silhouette-mur-blanc-nb.jpg",
+    "images/silhouette-danse-nb.jpg",
+    "images/kourtrajme-grimace.jpg",
+    "images/homme-doudoune-capuche-nuit.jpg",
+    "images/croix-montagne-ciel.jpg",
+    "images/plongeon-quai.jpg",
+    "images/escaliers-jardin-couleur.jpg",
+    "images/bouquiniste-magazine-shots.jpg",
+    "images/femme-pagne-dore-valise.jpg",
+    "images/chemise-carreaux-chambre-hotel.jpg",
+    "images/guitariste-bob-nuit.jpg",
+    "images/guitare-gros-plan.jpg",
+    "images/chanteuse-micro-scene.jpg",
+    "images/diptyque-soiree-concert.jpg",
+    "images/femme-chemise-fleurie-nuit.jpg",
+    "images/musicienne-ampli-fender.jpg",
+    "images/diptyque-faux-sang.jpg",
+    "images/diptyque-cri.jpg",
+    "images/lunettes-noires-carrelage-rouge.jpg"
+  ]
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pic = (src, i) => src
+  ? `<img src="${esc(src)}" alt="${esc(CONFIG.nom)} — ${i + 1}" loading="lazy">`
+  : `<div class="ph">Photo ${i + 1}</div>`;
+
+/* Textes du pied de page */
+document.title = CONFIG.nom;
+$('name').textContent = CONFIG.nom;
+$('mail').textContent = CONFIG.email;
+$('mail').href = 'mailto:' + CONFIG.email;
+$('insta').href = CONFIG.instagram;
+$('copy').textContent = CONFIG.copyright;
+
+/* Horloge en direct */
+const tick = () => {
+  const t = new Date().toLocaleTimeString('en-US', { timeZone: CONFIG.fuseau });
+  $('clock').textContent = `${t} ${CONFIG.ville}`;
+};
+tick(); setInterval(tick, 1000);
+
+/* Accueil : clic → image suivante (flèches du clavier aussi) */
+let i = 0;
+const show = () => { $('stage').innerHTML = pic(CONFIG.accueil[i], i); };
+const step = d => { i = (i + d + CONFIG.accueil.length) % CONFIG.accueil.length; show(); };
+/* clic sur la moitié gauche de l'écran = précédente, moitié droite = suivante */
+const isRight = e => e.clientX >= innerWidth / 2;
+$('home').addEventListener('click', e => step(e.detail === 0 || isRight(e) ? 1 : -1)); // detail 0 = touche Entrée
+$('home').addEventListener('mousemove', e => $('home').classList.toggle('next', isRight(e)));
+addEventListener('keydown', e => {
+  if ($('home').hidden) return;
+  if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'ArrowLeft') step(-1);
+});
+/* précharge les images de l'accueil */
+CONFIG.accueil.forEach(s => { if (s) new Image().src = s; });
+show();
+
+/* Grille "More" */
+$('more').innerHTML = CONFIG.more.map((s, k) => `<figure>${pic(s, k)}</figure>`).join('');
+/* donne à chaque case le format réel de sa photo */
+$('more').querySelectorAll('img').forEach(img => {
+  img.loading = 'eager';
+  const set = () => img.parentElement.style.setProperty('--r', img.naturalWidth / img.naturalHeight);
+  img.complete && img.naturalWidth ? set() : img.addEventListener('load', set);
+});
+
+/* Navigation entre les deux pages (#more) */
+const route = () => {
+  const m = location.hash === '#more';
+  $('home').hidden = m; $('more').hidden = !m;
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
