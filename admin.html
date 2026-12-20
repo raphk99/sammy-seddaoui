@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Édition — portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#767676;--line:#e4e4e4;--muted:#f2f2f2;--acc:#111;--warn:#b3261e;--pad:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 13px/1.45 "Diatype","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--ink);border-radius:0;padding:8px 14px;min-height:36px}
+button:hover{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default;background:none;color:var(--ink)}
+button.plain{border:0;padding:4px 6px;min-height:28px;text-decoration:underline;text-underline-offset:2px}
+button.plain:hover{background:none;color:var(--ink);opacity:.55}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=text],input[type=email],input[type=url],input[type=password]{width:100%;border:1px solid var(--line);padding:10px;font-size:16px;background:var(--bg)}
+label{display:grid;gap:4px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ====== BARRE DU HAUT ====== -->
+<style>
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px var(--pad)}
+.bar strong{font-weight:500}
+#status{color:var(--soft);flex:1 1 200px}
+#status.dirty{color:var(--ink)}
+#status.err{color:var(--warn)}
+#publish{background:var(--ink);color:var(--bg)}
+#publish:disabled{background:none;color:var(--ink)}
+</style>
+<header class="bar">
+  <strong>Édition du portfolio</strong>
+  <span id="status">Chargement…</span>
+  <a href="./" target="_blank" rel="noopener">Voir le site ↗</a>
+  <button id="publish" disabled>Publier</button>
+  <button id="logout" class="plain" hidden>Déconnexion</button>
+</header>
+
+<!-- ====== CONNEXION ====== -->
+<style>
+#login{max-width:520px;margin:48px auto;padding:0 var(--pad);display:grid;gap:16px}
+#login h1{font-size:22px;font-weight:500;margin:0}
+#login p,#login ol{margin:0;color:var(--soft)}
+#login ol{padding-left:18px;display:grid;gap:4px}
+#login-err{color:var(--warn)}
+</style>
+<form id="login" hidden>
+  <h1>Connexion</h1>
+  <p>Cette page modifie le site en enregistrant directement dans son dépôt GitHub. Il faut une clé d'accès GitHub, à créer une seule fois :</p>
+  <ol>
+    <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+    <li>Repository access : <em>Only select repositories</em> → choisis le dépôt du site</li>
+    <li>Permissions → Repository → <em>Contents</em> : <em>Read and write</em></li>
+    <li>Génère la clé et colle-la ci-dessous</li>
+  </ol>
+  <label>Dépôt (propriétaire/nom)
+    <input type="text" id="repo" placeholder="raphk99/sammy-seddaoui" autocomplete="off" spellcheck="false" required>
+  </label>
+  <label>Clé d'accès GitHub
+    <input type="password" id="token" placeholder="github_pat_…" autocomplete="off" required>
+  </label>
+  <p>La clé reste uniquement dans ce navigateur.</p>
+  <div><button type="submit">Se connecter</button></div>
+  <p id="login-err" role="alert"></p>
+</form>
+
+<!-- ====== ÉDITEUR ====== -->
+<style>
+#editor{padding:8px var(--pad) 80px;display:grid;gap:40px}
+.block h2{font-size:15px;font-weight:500;margin:20px 0 4px}
+.block .hint{color:var(--soft);margin:0 0 12px}
+.drop{border:1px dashed transparent;padding:6px;margin:-6px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--ink);background:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;min-height:120px}
+.tile{margin:0;display:grid;gap:4px;cursor:grab;position:relative;background:var(--bg)}
+.tile:active{cursor:grabbing}
+.tile .ph{aspect-ratio:3/4;background:var(--muted);overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.tile .acts{display:flex;flex-wrap:wrap;gap:0 2px;margin-left:-6px}
+.tile .acts button{font-size:12px}
+.tile .acts .del{color:var(--warn)}
+.tile.new .ph{outline:2px solid var(--ink);outline-offset:-2px}
+#accueil .tile:first-child .ph::before{content:"Couverture";position:absolute;top:6px;left:6px;background:var(--ink);color:var(--bg);padding:2px 6px;font-size:11px;z-index:1}
+#accueil .tile:first-child .cover{visibility:hidden;width:0;padding:0}
+.sortable-ghost{opacity:.3}
+.sortable-chosen .ph{outline:2px solid var(--ink);outline-offset:-2px}
+.add{border:1px dashed var(--soft);aspect-ratio:3/4;display:grid;place-items:center;text-align:center;color:var(--soft);padding:12px;width:100%;height:auto}
+.add:hover{border-color:var(--ink);color:var(--ink);background:var(--muted)}
+.add b{display:block;font-size:28px;font-weight:400;line-height:1}
+.empty{grid-column:1/-1;color:var(--soft);align-self:center}
+#settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-width:900px}
+</style>
+<main id="editor" hidden>
+  <section class="block">
+    <h2>Accueil</h2>
+    <p class="hint">Le diaporama, une photo à la fois. La première est la photo de couverture. Glisse les photos pour changer l'ordre, ou dépose des fichiers ici pour en ajouter.</p>
+    <div class="drop" data-page="accueil"><div class="grid" id="accueil"></div></div>
+  </section>
+
+  <section class="block">
+    <h2>More</h2>
+    <p class="hint">La grille de photos. Tu peux aussi glisser une photo d'une page à l'autre.</p>
+    <div class="drop" data-page="more"><div class="grid" id="more"></div></div>
+  </section>
+
+  <section class="block">
+    <h2>Informations</h2>
+    <p class="hint">Textes du pied de page.</p>
+    <div id="settings"></div>
+  </section>
+</main>
+
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const API = localStorage.getItem('gh_api') || 'https://api.github.com';
+const FIELDS = [
+  ['nom', 'Nom', 'text'],
+  ['email', 'Email', 'email'],
+  ['instagram', 'Lien Instagram', 'url'],
+  ['ville', 'Ville (à côté de l’horloge)', 'text'],
+  ['fuseau', 'Fuseau horaire', 'text'],
+  ['copyright', 'Copyright', 'text']
+];
+const PAGES = ['accueil', 'more'];
+const OTHER = { accueil: 'More', more: 'Accueil' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let cfg = null;          // { repo, token, branch }
+let content = null;      // { settings, accueil, more }
+let dirty = false;
+const pending = new Map();  // chemin → { b64, url } : photos ajoutées, pas encore publiées
+const previews = new Map(); // chemin → url locale, pour afficher une photo publiée avant que le site soit à jour
+const removed = new Set();  // photos publiées à supprimer du dépôt
+let uploadPage = 'accueil';
+
+try { cfg = JSON.parse(localStorage.getItem('gh_cfg')); } catch {}
+
+/* ---------- petits utilitaires ---------- */
+const status = (msg, kind = '') => { const s = $('status'); s.textContent = msg; s.className = kind; };
+const markDirty = () => {
+  dirty = true;
+  $('publish').disabled = false;
+  status('Modifications non publiées', 'dirty');
+};
+const allPaths = () => [...content.accueil, ...content.more];
+const src = p => previews.get(p) || pending.get(p)?.url || './' + p.split('/').map(encodeURIComponent).join('/');
+const slug = name => (name.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)) || 'photo';
+const uniquePath = base => {
+  const taken = new Set([...allPaths(), ...pending.keys(), ...removed]);
+  let p = `images/${base}.jpg`, n = 2;
+  while (taken.has(p)) p = `images/${base}-${n++}.jpg`;
+  return p;
+};
+const fromB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+async function gh(path, opts = {}) {
+  const r = await fetch(API + path, {
+    ...opts,
+    cache: 'no-store',
+    headers: {
+      Authorization: 'Bearer ' + cfg.token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {})
+    }
+  });
+  if (!r.ok) {
+    const e = new Error(`GitHub ${r.status}`);
+    e.status = r.status;
+    try { e.detail = (await r.json()).message; } catch {}
+    throw e;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const explain = e =>
+  e.status === 401 ? 'Clé d’accès refusée (expirée ou mal copiée).' :
+  e.status === 403 ? 'Cette clé n’a pas le droit d’écrire dans le dépôt (permission Contents : Read and write).' :
+  e.status === 404 ? 'Dépôt introuvable avec cette clé.' :
+  e.status === 409 || e.status === 422 ? 'Le dépôt a changé entre-temps. Recharge la page et recommence.' :
+  (e.detail || e.message || 'Erreur inconnue');
+
+/* ---------- connexion ---------- */
+function guessRepo() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if (!m) return '';
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return seg && !seg.endsWith('.html') ? `${m[1]}/${seg}` : `${m[1]}/${m[1]}.github.io`;
+}
+function showLogin(msg = '') {
+  $('editor').hidden = true; $('logout').hidden = true; $('login').hidden = false;
+  $('publish').disabled = true;
+  $('repo').value ||= cfg?.repo || guessRepo();
+  $('login-err').textContent = msg;
+  status('Non connecté');
+}
+$('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const repo = $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/$/g, '');
+  cfg = { repo, token: $('token').value.trim() };
+  $('login-err').textContent = '';
+  status('Vérification…');
+  try {
+    const info = await gh(`/repos/${repo}`);
+    if (info.permissions && !info.permissions.push) throw Object.assign(new Error(), { status: 403 });
+    cfg.branch = info.default_branch;
+    localStorage.setItem('gh_cfg', JSON.stringify(cfg));
+    $('token').value = '';
+    await load();
+  } catch (err) {
+    cfg = null;
+    showLogin(explain(err));
+    $('repo').value = repo;
+  }
+});
+$('logout').addEventListener('click', () => {
+  if (dirty && !confirm('Des modifications ne sont pas publiées. Se déconnecter quand même ?')) return;
+  localStorage.removeItem('gh_cfg');
+  dirty = false; cfg = null;
+  showLogin();
+});
+
+/* ---------- chargement du contenu ---------- */
+async function load() {
+  status('Chargement…');
+  try {
+    const f = await gh(`/repos/${cfg.repo}/contents/content.json?ref=${encodeURIComponent(cfg.branch)}`);
+    content = JSON.parse(fromB64(f.content));
+  } catch (err) {
+    if (err.status !== 404) return showLogin(explain(err));
+    content = { settings: {}, accueil: [], more: [] };
+  }
+  content.settings ||= {};
+  for (const p of PAGES) content[p] ||= [];
+  $('login').hidden = true; $('editor').hidden = false; $('logout').hidden = false;
+  renderSettings(); render();
+  status('À jour');
+}
+
+/* ---------- affichage des photos ---------- */
+function tile(p, page) {
+  return `<figure class="tile${pending.has(p) ? ' new' : ''}" data-path="${esc(p)}">
+    <div class="ph"><img src="${esc(src(p))}" alt="" loading="lazy" draggable="false"></div>
+    <div class="acts">
+      <button type="button" class="plain cover" data-act="cover">Mettre en couverture</button>
+      <button type="button" class="plain" data-act="move">→ ${OTHER[page]}</button>
+      <button type="button" class="plain del" data-act="del">Supprimer</button>
+    </div>
+  </figure>`;
+}
+function render() {
+  for (const p of PAGES) {
+    const list = content[p];
+    $(p).innerHTML = list.map(x => tile(x, p)).join('') +
+      `<button type="button" class="add" data-add="${p}"><span><b>+</b>Ajouter des photos<br><small>ou dépose-les ici</small></span></button>`;
+  }
+  // si une photo publiée n'est pas encore en ligne, on la prend directement dans le dépôt
+  document.querySelectorAll('.tile img').forEach(img => img.addEventListener('error', () => {
+    const p = img.closest('.tile').dataset.path;
+    const raw = `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${p}`;
+    if (img.src !== raw) img.src = raw;
+  }, { once: true }));
+}
+/* l'ordre affiché devient l'ordre du site */
+function syncFromDom() {
+  for (const p of PAGES) content[p] = [...$(p).querySelectorAll('.tile')].map(t => t.dataset.path);
+}
+
+/* glisser-déposer : dans une page et d'une page à l'autre */
+const sortables = PAGES.map(p => Sortable.create($(p), {
+  group: 'photos', animation: 150, draggable: '.tile', filter: 'button', preventOnFilter: false,
+  delayOnTouchOnly: true, delay: 180,
+  onEnd: e => {
+    if (e.from === e.to && e.oldIndex === e.newIndex) return;
+    // garde le bouton « + » en dernier
+    PAGES.forEach(x => $(x).append($(x).querySelector('.add')));
+    syncFromDom(); render(); markDirty();
+  }
+}));
+
+/* boutons sur les photos */
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { uploadPage = add.dataset.add; $('file').click(); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const t = b.closest('.tile'), p = t.dataset.path;
+  const from = PAGES.find(x => content[x].includes(p));
+  if (b.dataset.act === 'cover') {
+    content[from].splice(content[from].indexOf(p), 1);
+    content.accueil.unshift(p);
+  } else if (b.dataset.act === 'move') {
+    content[from].splice(content[from].indexOf(p), 1);
+    content[from === 'accueil' ? 'more' : 'accueil'].push(p);
+  } else if (b.dataset.act === 'del') {
+    if (!confirm('Supprimer cette photo du site ?')) return;
+    content[from].splice(content[from].indexOf(p), 1);
+    if (pending.has(p)) { URL.revokeObjectURL(pending.get(p).url); pending.delete(p); }
+    else removed.add(p);
+  }
+  render(); markDirty();
+});
+
+/* ---------- ajout de photos ---------- */
+async function shrink(file, max = 2400, q = 0.86) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await createImageBitmap(file); }
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+  return { blob, b64 };
+}
+async function addFiles(files, page) {
+  const imgs = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name));
+  if (!imgs.length) return;
+  let ok = 0, fail = [];
+  for (const [k, f] of imgs.entries()) {
+    status(`Préparation des photos ${k + 1}/${imgs.length}…`, 'dirty');
+    try {
+      const { blob, b64 } = await shrink(f);
+      const p = uniquePath(slug(f.name));
+      pending.set(p, { b64, url: URL.createObjectURL(blob) });
+      content[page].push(p);
+      ok++;
+    } catch { fail.push(f.name); }
+  }
+  render();
+  if (ok) markDirty();
+  if (fail.length) status(`Format non lu par ce navigateur : ${fail.join(', ')} (essaie en JPEG)`, 'err');
+}
+$('file').addEventListener('change', e => { addFiles(e.target.files, uploadPage); e.target.value = ''; });
+document.querySelectorAll('.drop').forEach(z => {
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  z.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', e => { if (!z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  z.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); z.classList.remove('over');
+    addFiles(e.dataTransfer.files, z.dataset.page);
+  });
+});
+// un fichier lâché à côté d'une zone ne doit pas ouvrir l'image dans l'onglet
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+/* ---------- informations ---------- */
+function renderSettings() {
+  $('settings').innerHTML = FIELDS.map(([k, label, type]) =>
+    `<label>${esc(label)}<input type="${type}" id="s-${k}" data-key="${k}" value="${esc(content.settings[k] ?? '')}"></label>`).join('');
+}
+$('settings').addEventListener('input', e => {
+  const k = e.target.dataset.key;
+  if (!k) return;
+  content.settings[k] = e.target.value;
+  markDirty();
+});
+
+/* ---------- publication : tout part en un seul commit ---------- */
+$('publish').addEventListener('click', async () => {
+  const btn = $('publish');
+  btn.disabled = true;
+  try {
+    status('Publication…', 'dirty');
+    const R = `/repos/${cfg.repo}/git`;
+    const head = (await gh(`${R}/ref/heads/${encodeURIComponent(cfg.branch)}`)).object.sha;
+    const base = (await gh(`${R}/commits/${head}`)).tree.sha;
+    const existing = new Set((await gh(`${R}/trees/${base}?recursive=1`)).tree.map(x => x.path));
+    const used = new Set(allPaths());
+    const tree = [];
+    const todo = [...pending].filter(([p]) => used.has(p));
+    for (const [k, [p, { b64 }]] of todo.entries()) {
+      status(`Envoi des photos ${k + 1}/${todo.length}…`, 'dirty');
+      const blob = await gh(`${R}/blobs`, { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+      tree.push({ path: p, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    for (const p of removed) if (existing.has(p) && !used.has(p)) tree.push({ path: p, mode: '100644', type: 'blob', sha: null });
+    tree.push({ path: 'content.json', mode: '100644', type: 'blob', content: JSON.stringify(content, null, 2) + '\n' });
+    status('Enregistrement…', 'dirty');
+    const t = await gh(`${R}/trees`, { method: 'POST', body: JSON.stringify({ base_tree: base, tree }) });
+    const c = await gh(`${R}/commits`, { method: 'POST', body: JSON.stringify({ message: 'Mise à jour du portfolio', tree: t.sha, parents: [head] }) });
+    await gh(`${R}/refs/heads/${encodeURIComponent(cfg.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+    for (const [p, { url }] of pending) used.has(p) ? previews.set(p, url) : URL.revokeObjectURL(url);
+    pending.clear(); removed.clear();
+    dirty = false;
+    render();
+    status('Publié ✓ Le site sera à jour d’ici une minute environ.');
+  } catch (err) {
+    btn.disabled = false;
+    status('Échec de la publication : ' + explain(err), 'err');
+  }
+});
+
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+/* ---------- démarrage ---------- */
+cfg?.token ? load() : showLogin();
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio template</title>
+<title>Sammy Seddaoui</title>
 <meta name="claude:search" content="Modèle de portfolio photo minimaliste à remplir : une grande image centrée qui change au clic, un pied de page discret avec nom, contact, horloge en direct et lien vers une grille d'images. Fond blanc, petite typographie sans empattement, esprit site de mannequin ou de photographe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -66,76 +66,12 @@ footer .c1{grid-column:1}footer .c2{grid-column:2}footer .c3{grid-column:3}foote
   <div class="c4" id="copy"></div>
 </footer>
 
-<script>
+<script type="module">
 {
-/* =====================================================================
-   ✏️  À REMPLIR — tout ton contenu est ici, rien d'autre à toucher
-   ---------------------------------------------------------------------
-   Images : mets les fichiers dans un dossier "images/" à côté de ce
-   fichier, puis écris leur chemin, ex. "images/photo1.jpg".
-   Laisse "" pour garder un carré gris en attendant.
-   ===================================================================== */
-const CONFIG = {
-  nom: "Sammy Seddaoui",
-  email: "ton.email@exemple.com",
-  instagram: "https://instagram.com/tonpseudo",
-  ville: "PARIS",                     // affichée à côté de l'horloge
-  fuseau: "Europe/Paris",             // fuseau de l'horloge
-  copyright: "© 2026 All Rights Reserved",
-
-  // Accueil : une photo à la fois, on clique pour passer à la suivante
-  accueil: [
-    "images/accroupie-cheveux-blonds.jpg",
-    "images/body-gris-canape-studio.jpg",
-    "images/caresse-tresses-volantes-nb.jpg",
-    "images/cdgd-baskets-rouges.jpg",
-    "images/cdgd-cheveux-verts.jpg",
-    "images/cdgd-groupe-mains.jpg",
-    "images/fatou-mur-beton.jpg",
-    "images/fatou-silhouette-cambree-nb.jpg",
-    "images/homme-boubou-raye.jpg",
-    "images/mains-costume-detail.jpg",
-    "images/mawen-mur-briques.jpg",
-    "images/musicienne-studio-large.jpg",
-    "images/piscine-dos-nu.jpg",
-    "images/salle-de-bain-tshirt-blanc.jpg",
-    "images/sammy-paco-fond-soleil.jpg",
-    "images/trio-cuir-noir.jpg",
-    "images/portrait-sourire-casquette-nuit.jpg",
-    "images/veste-rouge-detail.jpg"
-  ],
-
-  // Page "More" : lignes de photos, rangées en dégradé de couleurs (N&B → bleu → vert/jaune → orange → rouge)
-  more: [
-    "images/caresse-torse-nu-nb.jpg",
-    "images/bagarre-rue-nuit-nb.jpg",
-    "images/deux-filles-cigarette-nb.jpg",
-    "images/homme-allonge-lit-nb.jpg",
-    "images/escaliers-jardin-nb.jpg",
-    "images/duo-costumes-studio-nb.jpg",
-    "images/caresse-nu-contre-plongee-nb.jpg",
-    "images/silhouette-mur-blanc-nb.jpg",
-    "images/silhouette-danse-nb.jpg",
-    "images/kourtrajme-grimace.jpg",
-    "images/homme-doudoune-capuche-nuit.jpg",
-    "images/croix-montagne-ciel.jpg",
-    "images/plongeon-quai.jpg",
-    "images/escaliers-jardin-couleur.jpg",
-    "images/bouquiniste-magazine-shots.jpg",
-    "images/femme-pagne-dore-valise.jpg",
-    "images/chemise-carreaux-chambre-hotel.jpg",
-    "images/guitariste-bob-nuit.jpg",
-    "images/guitare-gros-plan.jpg",
-    "images/chanteuse-micro-scene.jpg",
-    "images/diptyque-soiree-concert.jpg",
-    "images/femme-chemise-fleurie-nuit.jpg",
-    "images/musicienne-ampli-fender.jpg",
-    "images/diptyque-faux-sang.jpg",
-    "images/diptyque-cri.jpg",
-    "images/lunettes-noires-carrelage-rouge.jpg"
-  ]
-};
-/* ===================================================================== */
+/* Le contenu (photos, nom, contact…) vient de content.json,
+   qu'on modifie depuis la page d'édition : admin.html */
+const DATA = await fetch('content.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+const CONFIG = { ...DATA.settings, accueil: DATA.accueil || [], more: DATA.more || [] };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -161,7 +97,7 @@ tick(); setInterval(tick, 1000);
 /* Accueil : clic → image suivante (flèches du clavier aussi) */
 let i = 0;
 const show = () => { $('stage').innerHTML = pic(CONFIG.accueil[i], i); };
-const step = d => { i = (i + d + CONFIG.accueil.length) % CONFIG.accueil.length; show(); };
+const step = d => { if (!CONFIG.accueil.length) return; i = (i + d + CONFIG.accueil.length) % CONFIG.accueil.length; show(); };
 /* clic sur la moitié gauche de l'écran = précédente, moitié droite = suivante */
 const isRight = e => e.clientX >= innerWidth / 2;
 $('home').addEventListener('click', e => step(e.detail === 0 || isRight(e) ? 1 : -1)); // detail 0 = touche Entrée
