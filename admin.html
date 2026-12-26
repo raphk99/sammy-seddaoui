@@ -189,6 +189,8 @@ async function gh(path, opts = {}) {
   return r.status === 204 ? null : r.json();
 }
 const explain = e =>
+  e.noWrite ? 'Cette clé peut lire le dépôt mais pas y écrire. Sur github.com/settings/personal-access-tokens, ouvre la clé → Edit : le dépôt du site doit être sélectionné et Contents réglé sur « Read and write ». Clique sur Update, puis réessaie (ou recharge cette page).' :
+  /rate limit/i.test(e.detail || '') ? 'Trop de requêtes vers GitHub. Attends quelques minutes puis recharge la page.' :
   e.status === 401 ? 'Clé d’accès refusée (expirée ou mal copiée).' :
   e.status === 403 ? 'Cette clé n’a pas le droit d’écrire dans le dépôt (permission Contents : Read and write).' :
   e.status === 404 ? 'Dépôt introuvable avec cette clé.' :
@@ -196,6 +198,16 @@ const explain = e =>
   (e.detail || e.message || 'Erreur inconnue');
 
 /* ---------- connexion ---------- */
+/* permissions.push décrit les droits du compte, pas ceux de la clé : on teste donc une vraie écriture.
+   Le petit blob créé n'est rattaché à aucun commit : ni le site ni l'historique ne changent. */
+async function checkWrite() {
+  try {
+    await gh(`/repos/${cfg.repo}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: 'test', encoding: 'utf-8' }) });
+  } catch (err) {
+    if ((err.status === 403 || err.status === 404) && !/rate limit/i.test(err.detail || '')) err.noWrite = true;
+    throw err;
+  }
+}
 function guessRepo() {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
   if (!m) return '';
@@ -218,6 +230,7 @@ $('login').addEventListener('submit', async e => {
   try {
     const info = await gh(`/repos/${repo}`);
     if (info.permissions && !info.permissions.push) throw Object.assign(new Error(), { status: 403 });
+    await checkWrite();
     cfg.branch = info.default_branch;
     localStorage.setItem('gh_cfg', JSON.stringify(cfg));
     $('token').value = '';
@@ -413,7 +426,10 @@ $('publish').addEventListener('click', async () => {
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
 /* ---------- démarrage ---------- */
-cfg?.token ? load() : showLogin();
+if (cfg?.token) {
+  status('Vérification…');
+  checkWrite().then(load, err => showLogin(explain(err)));
+} else showLogin();
 }
 </script>
 </body>

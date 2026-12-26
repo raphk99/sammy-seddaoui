@@ -1,6 +1,6 @@
 {
   "settings": {
-    "nom": "Sammy Seddaoui TEST",
+    "nom": "Sammy Seddaoui",
     "email": "ton.email@exemple.com",
     "instagram": "https://instagram.com/tonpseudo",
     "ville": "PARIS",
@@ -8,12 +8,14 @@
     "copyright": "© 2026 All Rights Reserved"
   },
   "accueil": [
-    "images/fatou-silhouette-cambree-nb.jpg",
     "images/accroupie-cheveux-blonds.jpg",
-    "images/cdgd-baskets-rouges.jpg",
     "images/body-gris-canape-studio.jpg",
+    "images/caresse-tresses-volantes-nb.jpg",
+    "images/cdgd-baskets-rouges.jpg",
     "images/cdgd-cheveux-verts.jpg",
+    "images/cdgd-groupe-mains.jpg",
     "images/fatou-mur-beton.jpg",
+    "images/fatou-silhouette-cambree-nb.jpg",
     "images/homme-boubou-raye.jpg",
     "images/mains-costume-detail.jpg",
     "images/mawen-mur-briques.jpg",
@@ -23,11 +25,10 @@
     "images/sammy-paco-fond-soleil.jpg",
     "images/trio-cuir-noir.jpg",
     "images/portrait-sourire-casquette-nuit.jpg",
-    "images/veste-rouge-detail.jpg",
-    "images/test-claude.jpg",
-    "images/caresse-torse-nu-nb.jpg"
+    "images/veste-rouge-detail.jpg"
   ],
   "more": [
+    "images/caresse-torse-nu-nb.jpg",
     "images/bagarre-rue-nuit-nb.jpg",
     "images/deux-filles-cigarette-nb.jpg",
     "images/homme-allonge-lit-nb.jpg",
@@ -52,7 +53,6 @@
     "images/musicienne-ampli-fender.jpg",
     "images/diptyque-faux-sang.jpg",
     "images/diptyque-cri.jpg",
-    "images/lunettes-noires-carrelage-rouge.jpg",
-    "images/caresse-tresses-volantes-nb.jpg"
+    "images/lunettes-noires-carrelage-rouge.jpg"
   ]
 }
